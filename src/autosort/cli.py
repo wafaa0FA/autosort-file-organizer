@@ -64,7 +64,7 @@ def cmd_demo(a) -> int:
     if src is None:
         print("Sample folder not found (examples/messy). Run from a source checkout.", file=sys.stderr)
         return 2
-    tmp = Path(tempfile.mkdtemp(prefix="autosort-demo-")) / "messy"
+    tmp = Path(tempfile.mkdtemp(prefix="autosort-demo-")).resolve() / "messy"   # resolve: temp dirs are symlinks on macOS, 8.3 short names on Windows
     shutil.copytree(src, tmp)
     print(f"Demo copy: {tmp}\n--- dry run ---")
     core_moves = core.plan(tmp, "category")
