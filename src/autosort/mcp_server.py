@@ -54,6 +54,25 @@ def undo_sort(folder: str, run_id: str | None = None, confirm: bool = False) -> 
     return {"applied": True, **core.undo(p, run_id)}
 
 
+def _safe(fn):
+    """Report the real reason a tool failed (e.g. 'outside the authorized directories') instead of a generic error."""
+    import functools
+    try:
+        from mcp.server.fastmcp.exceptions import ToolError
+    except ImportError:
+        from mcp.server.mcpserver.exceptions import ToolError
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except ToolError:
+            raise
+        except Exception as e:  # noqa: BLE001 - deliberately broad: every failure becomes a readable tool error
+            raise ToolError(f"{type(e).__name__}: {e}") from None
+    return wrapper
+
+
 def main() -> None:
     try:  # mcp 1.x
         from mcp.server.fastmcp import FastMCP
@@ -67,7 +86,7 @@ def main() -> None:
     ALLOWED[:] = [Path(x).resolve() for x in a.allow + env]
     mcp = FastMCP("autosort")
     for fn in (preview_sort, sort_files, list_history, undo_sort):
-        mcp.tool()(fn)
+        mcp.tool()(_safe(fn))
     mcp.run(transport="stdio")
 
 

@@ -1,5 +1,7 @@
 # AutoSort — Smart File Organizer
 
+[![CI](https://github.com/wafaa0FA/autosort-file-organizer/actions/workflows/ci.yml/badge.svg)](https://github.com/wafaa0FA/autosort-file-organizer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+
 Sort a messy folder by file type, extension, or modification date — with a **dry-run preview, a journal of every run, and one-command undo**. Pure Python standard library, fully offline.
 
 ![demo](docs/demo.png)
@@ -8,7 +10,7 @@ Sort a messy folder by file type, extension, or modification date — with a **d
 ## Install and run (under 3 minutes)
 
 ```bash
-git clone <repo-url> && cd AutoSort
+git clone https://github.com/wafaa0FA/autosort-file-organizer.git && cd autosort-file-organizer
 python -m pip install -e .
 python -m autosort demo          # self-contained demo on bundled sample files
 ```
@@ -50,6 +52,26 @@ Tools: `preview_sort`, `sort_files` (needs `confirm=true`), `list_history`, `und
 { "mcpServers": { "autosort": { "command": "autosort-mcp", "args": ["--allow", "/home/me/Downloads"] } } }
 ```
 The tool works fully without MCP or any AI assistant.
+
+### MCP client configuration
+Install the package with its MCP extra into the Python your client will use (`python -m pip install -e ".[mcp]"`), then register the server. `python -m autosort.mcp_server` works on Windows, macOS and Linux without relying on PATH.
+
+**Claude Desktop** (`claude_desktop_config.json`):
+```json
+{
+  "mcpServers": {
+    "autosort": {
+      "command": "python",
+      "args": ["-m", "autosort.mcp_server", "--allow", "/path/to/folder"]
+    }
+  }
+}
+```
+**Claude Code:** `claude mcp add autosort -- python -m autosort.mcp_server --allow /path/to/folder`
+
+Any other stdio MCP client takes the same command and arguments. Use an absolute path to the right interpreter (for example your virtual environment's `python`) if `python` is not the one with AutoSort installed. `--allow` may be repeated; `AUTOSORT_ALLOWED_DIRS` (path-separator list) is an alternative. With no allowed directory the server refuses every path.
+
+**What was verified** (real stdio sessions, see `tests/test_mcp.py`): the server starts, tools are discovered, tools return structured results on the bundled sample data, paths outside the allowed directories are refused with a readable reason and no side effect. `sort_files` and `undo_sort` do nothing unless `confirm=true` (they return a preview instead); `preview_sort` and `list_history` are read-only.
 
 ## Supported formats and limitations
 - Category by extension only (about 90 extensions across 9 categories; see `core.CATEGORIES`); content is not inspected.
