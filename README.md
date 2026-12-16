@@ -59,6 +59,7 @@ The tool works fully without MCP or any AI assistant.
 
 ## Tests and benchmarks
 ```bash
+python -m pip install -e ".[dev]"     # test dependencies (pytest, mcp)
 python -m pytest -q                                  # 15 tests: unit, integration, failure cases, real stdio MCP handshake
 python benchmarks/bench.py 5000 --write              # regenerates BENCHMARK_RESULTS.md
 ```

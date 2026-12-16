@@ -9,15 +9,15 @@ description = "Smart file organizer with dry-run, history and undo"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-dependencies = [
-    "mcp"
-]
+dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+mcp = ["mcp>=1.2"]
+dev = ["pytest>=7", "mcp>=1.2"]
 
 [project.scripts]
 autosort = "autosort.cli:main"
+autosort-mcp = "autosort.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
