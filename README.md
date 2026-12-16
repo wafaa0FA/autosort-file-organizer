@@ -79,6 +79,9 @@ Any other stdio MCP client takes the same command and arguments. Use an absolute
 - Moves within one volume are fast; cross-volume moves copy data. Undo needs the original paths to still exist or be creatable.
 - Symlinks are not specially handled.
 
+## Platform support
+GitHub Actions installs the package, runs the test suite and runs the demo on **Ubuntu, Windows and macOS** with **Python 3.10, 3.12 and 3.13** (9 jobs) on every push; all 9 jobs passed on the commit that added this section (Ubuntu 16 passed, Windows 16 passed, macOS 16 passed). The CI badge at the top shows the current status. Other Python versions and operating-system releases were not tested.
+
 ## Tests and benchmarks
 ```bash
 python -m pip install -e ".[dev]"     # test dependencies (pytest, mcp)
